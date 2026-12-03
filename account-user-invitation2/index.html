@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Certifix - Invite Applicant Prototype</title>
+<style>
+  :root{
+    --blue:#0796cb;
+    --blue-dark:#0877b9;
+    --blue-2:#0e9ed1;
+    --border:#cfd6dc;
+    --text:#13212d;
+    --muted:#66727c;
+    --bg:#f3f5f7;
+    --danger:#ef4f5f;
+    --success:#0bb23d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--text);background:var(--bg);font-size:14px}
+  button,input,select{font:inherit}
+  .app{min-height:100vh}
+  header{height:54px;background:#fff;border-bottom:1px solid #c9ced3;display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 10px}
+  .brand{display:flex;align-items:center;gap:8px}
+  .brand-mark{width:34px;height:34px;border:3px solid #2d7fab;border-radius:50%;position:relative;transform:skew(-12deg)}
+  .brand-mark:before,.brand-mark:after{content:"";position:absolute;border:2px solid #777;border-radius:50%}
+  .brand-mark:before{inset:4px}.brand-mark:after{inset:9px}
+  .brand-text strong{display:block;color:#0b8fc4;font-size:20px;letter-spacing:1px;line-height:18px}
+  .brand-text span{font-size:9px;letter-spacing:5px;color:#555}
+  .user-menu{font-size:11px;display:flex;align-items:center;gap:8px}
+  .user-caret{background:#0b82ef;color:#fff;border:none;width:24px;height:28px;border-radius:3px}
+  .layout{display:grid;grid-template-columns:245px 1fr;min-height:calc(100vh - 54px)}
+  aside{padding:18px 15px;background:#eef0f2}
+  .nav-btn{width:100%;height:42px;border:1px solid #c8ced3;background:#fff;border-radius:6px;margin-bottom:10px;text-align:left;padding:0 14px;cursor:pointer}
+  .nav-btn.active{background:#0e99cd;color:#fff;border-color:#0e99cd}
+  main{padding:18px 12px}
+  .filters{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px 16px;align-items:center}
+  .filters input,.filters select{height:28px;border:1px solid #1d9be0;border-radius:4px;background:#fff;padding:0 9px;width:100%}
+  .span-2{grid-column:span 2}
+  .check{display:flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap}
+  .top-actions{display:flex;justify-content:flex-end;gap:10px;margin:10px 0 20px}
+  .btn{border-radius:6px;padding:9px 15px;border:1px solid var(--border);background:#fff;cursor:pointer;font-weight:600}
+  .btn:disabled{cursor:not-allowed;opacity:.62}
+  .btn-primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  .btn-outline{border-color:var(--blue-dark);color:var(--blue-dark);background:#fff}
+  .btn-danger-outline{border-color:#ff7a85;color:#e64c5b;background:#fff}
+  .table{background:#fff;border:1px solid #d8dde2;border-radius:4px;overflow:hidden}
+  .thead,.row{display:grid;grid-template-columns:1.3fr 1.25fr 1.2fr .75fr 1.25fr 40px;align-items:center}
+  .thead{background:#0e9ed1;color:#fff;font-weight:700;height:60px;padding:0 12px}
+  .row{height:63px;border-top:1px solid #d5dbe0;padding:0 12px;font-size:13px}
+  .status{display:flex;align-items:center;gap:8px}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--success)}
+  .dot.red{background:#d71919}
+  .chev{border:none;background:none;font-size:20px;cursor:pointer}
+  .overlay{position:fixed;inset:0;background:rgba(27,39,48,.42);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+  .overlay.show{display:flex}
+  .modal{width:640px;max-width:96vw;background:#fff;border-radius:10px;box-shadow:0 18px 45px rgba(0,0,0,.28);overflow:hidden}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;padding:20px 22px 14px;border-bottom:1px solid #e4e8eb}
+  .modal-head h2{margin:0;font-size:21px}
+  .close{border:none;background:none;font-size:26px;line-height:1;cursor:pointer;color:#2b343b}
+  .modal-body{padding:18px 22px}
+  .field{margin-bottom:15px}
+  label{display:block;font-weight:700;margin-bottom:6px}
+  .req{color:#e62435}
+  .field input,.field select{width:100%;height:40px;border:1px solid #cbd3da;border-radius:5px;padding:0 11px;background:#fff}
+  .helper{margin-top:5px;color:var(--muted);font-size:12px}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .link-wrap{display:flex;gap:8px}
+  .copy-btn{width:44px;border:1px solid #bfc8cf;border-radius:5px;background:#fff;cursor:pointer;font-size:18px}
+  .hidden{display:none}
+  .success-msg{background:#ecf8ef;border:1px solid #a9ddb7;color:#1e6b31;padding:10px 12px;border-radius:5px;margin-bottom:14px}
+  .modal-footer{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #e4e8eb;padding:15px 22px 18px}
+  .right-actions{display:flex;gap:10px}
+  .toast{position:fixed;right:20px;bottom:20px;background:#18222b;color:#fff;padding:11px 15px;border-radius:6px;opacity:0;transform:translateY(8px);transition:.2s;z-index:30}
+  .toast.show{opacity:1;transform:translateY(0)}
+  @media(max-width:1000px){.layout{grid-template-columns:190px 1fr}.filters{grid-template-columns:1fr 1fr}.thead,.row{grid-template-columns:1.4fr 1.2fr 1fr .8fr 1.1fr 30px}.grid-2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="brand-mark"></div><div class="brand-text"><strong>CERTIFIX</strong><span>LIVESCAN</span></div></div>
+    <div class="user-menu">Welcome back, account user <button class="user-caret">▼</button></div>
+  </header>
+  <div class="layout">
+    <aside>
+      <button class="nav-btn">⌂ &nbsp; Home</button>
+      <button class="nav-btn active">☷ &nbsp; Orders</button>
+      <button class="nav-btn">◈ &nbsp; Quality Control</button>
+      <button class="nav-btn">♣ &nbsp; Team</button>
+      <button class="nav-btn">▣ &nbsp; Accounting</button>
+      <button class="nav-btn">⚙ &nbsp; Settings</button>
+    </aside>
+    <main>
+      <section class="filters">
+        <input class="span-2" placeholder="Search By Name" />
+        <select class="span-2"><option>Search By Account Number</option><option>12345</option><option>67890</option></select>
+        <select><option>Select Type</option><option>FBI DOCE</option><option>FDLE</option></select>
+        <select><option>Select Status...</option><option>Completed</option><option>Canceled</option></select>
+        <select><option>Payment Method</option><option>Credit Card</option><option>On Account</option></select>
+        <select><option>Apostille Status</option></select>
+        <label class="check"><input type="checkbox"> Unshipped / Unrecorded Orders</label>
+        <label class="check"><input type="checkbox"> Completed - Download Issue</label>
+        <label class="check"><input type="checkbox"> Documents for Signature</label>
+        <label class="check"><input type="checkbox"> FBI Completed, Not Submitted to FPS</label>
+      </section>
+      <div class="top-actions">
+        <button class="btn btn-danger-outline">⊘ Clear</button>
+        <button id="openInvite" class="btn btn-primary">＋ Invite Applicant</button>
+      </div>
+      <div class="table">
+        <div class="thead"><div>Name</div><div>Order DateTime</div><div>Order Type</div><div>Total Fees</div><div>Status</div><div></div></div>
+        <div class="row"><div>MINA DirectSubmission</div><div>07/27/2026 11:14 AM</div><div>FBI DOCE</div><div>$308.00</div><div class="status"><span class="dot"></span>Completed</div><button class="chev">⌄</button></div>
+        <div class="row"><div>MINA IBRAHIM AppSubmission</div><div>07/27/2026 11:11 AM</div><div>FBI DOCE</div><div>$353.00</div><div class="status"><span class="dot"></span>Completed</div><button class="chev">⌄</button></div>
+        <div class="row"><div>MINA IBRAHIM</div><div>07/27/2026 11:05 AM</div><div>FBI DOCE</div><div>$308.00</div><div class="status"><span class="dot"></span>Completed</div><button class="chev">⌄</button></div>
+        <div class="row"><div>FBI DOCE Check</div><div>07/22/2026 05:32 PM</div><div>FBI DOCE</div><div>$108.00</div><div class="status"><span class="dot"></span>Completed</div><button class="chev">⌄</button></div>
+        <div class="row"><div>Completed Refunded test</div><div>07/22/2026 04:58 PM</div><div>FBI DOCE</div><div>$353.00</div><div class="status"><span class="dot red"></span>Completed Refunded</div><button class="chev">⌄</button></div>
+        <div class="row"><div>Cancel test mm</div><div>07/22/2026 04:54 PM</div><div>FBI DOCE</div><div>$308.00</div><div class="status"><span class="dot red"></span>Canceled</div><button class="chev">⌄</button></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="modalTitle">Invite Applicant to Enroll</h2><button id="closeX" class="close" aria-label="Close">×</button></div>
+    <div class="modal-body">
+      <div id="successMsg" class="success-msg hidden"></div>
+      <div class="field">
+        <label>Account Number <span class="req">*</span></label>
+        <select id="account"><option value="">Select an account</option><option value="12345">12345</option><option value="67890">67890</option></select>
+      </div>
+      <div class="field">
+        <label>Service Type <span class="req">*</span></label>
+        <select id="service" disabled><option value="">Select a service</option></select>
+        <div class="helper">Only public services enabled for the selected account are shown.</div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Applicant Last Name <span class="req">*</span></label><input id="lastName" /></div>
+        <div class="field"><label>Applicant First Name <span class="req">*</span></label><input id="firstName" /></div>
+      </div>
+      <div class="field"><label>Applicant Email <span class="req">*</span></label><input id="email" type="email" placeholder="name@example.com" /></div>
+      <div id="linkSection" class="field hidden">
+        <label>Invitation Link</label>
+        <div class="link-wrap"><input id="inviteLink" readonly><button id="copyBtn" class="copy-btn" title="Copy link">⧉</button></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button id="cancelBtn" class="btn">Cancel</button>
+      <div class="right-actions"><button id="generateBtn" class="btn btn-outline">Invite and Share Enrollment Link</button><button id="sendBtn" class="btn btn-primary">✉ Send Email</button></div>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+<script>
+  const overlay=document.getElementById('overlay');
+  const account=document.getElementById('account');
+  const service=document.getElementById('service');
+  const servicesByAccount={
+    '12345':['FBI DOCE','FDLE','Print-to-Card'],
+    '67890':['FBI DOCE','CA Out-of-State']
+  };
+  const toast=(msg)=>{const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)};
+  let generatedLink='';
+  let emailSent=false;
+  const generateBtn=document.getElementById('generateBtn');
+  const sendBtn=document.getElementById('sendBtn');
+  const resetInvitationState=()=>{
+    generatedLink='';
+    emailSent=false;
+    document.getElementById('inviteLink').value='';
+    document.getElementById('linkSection').classList.add('hidden');
+    document.getElementById('successMsg').classList.add('hidden');
+    generateBtn.disabled=false;
+    generateBtn.textContent='Invite and Share Enrollment Link';
+    sendBtn.disabled=false;
+    sendBtn.textContent='✉ Send Email';
+  };
+  const open=()=>{overlay.classList.add('show'); resetInvitationState(); account.value='12345'; account.dispatchEvent(new Event('change'));};
+  const close=()=>overlay.classList.remove('show');
+  document.getElementById('openInvite').onclick=open;
+  document.getElementById('closeX').onclick=close;
+  document.getElementById('cancelBtn').onclick=close;
+  overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+  account.addEventListener('change',()=>{
+    service.innerHTML='<option value="">Select a service</option>';
+    const items=servicesByAccount[account.value]||[];
+    items.forEach(s=>service.insertAdjacentHTML('beforeend',`<option>${s}</option>`));
+    service.disabled=!items.length;
+  });
+  function validate(){
+    const vals=[account.value,service.value,document.getElementById('lastName').value.trim(),document.getElementById('firstName').value.trim(),document.getElementById('email').value.trim()];
+    if(vals.some(v=>!v)){toast('Complete all required fields.');return false}
+    if(!/^\S+@\S+\.\S+$/.test(vals[4])){toast('Enter a valid email address.');return false}
+    return true;
+  }
+  function generateLink(){
+    if(generatedLink)return generatedLink;
+    if(!validate())return null;
+    const id=crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2);
+    generatedLink=`https://services.certifixlivescan.com/invite/${id}`;
+    document.getElementById('inviteLink').value=generatedLink;
+    document.getElementById('linkSection').classList.remove('hidden');
+    generateBtn.disabled=true;
+    generateBtn.textContent='Enrollment Link Generated';
+    return generatedLink;
+  }
+  generateBtn.onclick=()=>{
+    if(generatedLink){toast('The enrollment link has already been generated.');return;}
+    if(generateLink())toast('Invitation link generated.');
+  };
+  document.getElementById('copyBtn').onclick=async()=>{
+    const value=document.getElementById('inviteLink').value;
+    if(!value)return;
+    try{await navigator.clipboard.writeText(value);toast('Link copied.')}catch{document.getElementById('inviteLink').select();document.execCommand('copy');toast('Link copied.')}
+  };
+  sendBtn.onclick=()=>{
+    if(emailSent){toast('The invitation email has already been sent.');return;}
+    const url=generatedLink||generateLink();
+    if(!url)return;
+    const email=document.getElementById('email').value.trim();
+    emailSent=true;
+    sendBtn.disabled=true;
+    sendBtn.textContent='✓ Email Sent';
+    const msg=document.getElementById('successMsg');
+    msg.textContent=`Invitation email sent to ${email}.`;
+    msg.classList.remove('hidden');
+    toast('Invitation email sent.');
+  };
+</script>
+</body>
+</html>
